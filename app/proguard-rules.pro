@@ -1,0 +1,5 @@
+-keepattributes *Annotation*, InnerClasses
+-dontnote kotlinx.serialization.**
+-keep,includedescriptorclasses class com.jinda.photostudio.engine.**$$serializer { *; }
+-keepclassmembers class com.jinda.photostudio.engine.** { *** Companion; }
+-keepclasseswithmembers class com.jinda.photostudio.engine.** { kotlinx.serialization.KSerializer serializer(...); }

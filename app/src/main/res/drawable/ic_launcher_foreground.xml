@@ -1,0 +1,11 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- aperture ring -->
+    <path android:fillColor="#E8B44C"
+        android:pathData="M54,54m-26,0a26,26 0,1 1,52 0a26,26 0,1 1,-52 0M54,54m-18,0a18,18 0,1 0,36 0a18,18 0,1 0,-36 0"
+        android:fillType="evenOdd" />
+    <!-- blades -->
+    <path android:fillColor="#E8B44C" android:pathData="M54,36 L66,57 L42,57 Z" />
+    <path android:fillColor="#0E0E10" android:pathData="M54,44 L60,55 L48,55 Z" />
+</vector>

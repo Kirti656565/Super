@@ -1,0 +1,7 @@
+<resources>
+    <style name="Theme.Jinda" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/jinda_bg</item>
+        <item name="android:statusBarColor">@color/jinda_bg</item>
+        <item name="android:navigationBarColor">@color/jinda_bg</item>
+    </style>
+</resources>
