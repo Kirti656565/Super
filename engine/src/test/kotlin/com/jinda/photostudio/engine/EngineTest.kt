@@ -151,3 +151,18 @@ class EngineTest {
         assertEquals(s, json.decodeFromString<EditState>(text))
     }
 }
+
+class SubjectGuessTest {
+    @Test fun findsRedDiscOnGreen() {
+        val w = 120; val h = 90
+        val px = IntArray(w * h) { i ->
+            val x = i % w; val y = i / w
+            val inside = (x - 60) * (x - 60) + (y - 45) * (y - 45) < 25 * 25
+            if (inside) 0xFFD02020.toInt() else 0xFF2E8B57.toInt()
+        }
+        val m = SubjectGuess.estimate(px, w, h)!!
+        assertTrue(m.sample(0.5f, 0.5f) > 0.9f, "centre should be subject")
+        assertTrue(m.sample(0.05f, 0.05f) < 0.1f, "corner should be background")
+        assertTrue(m.sample(0.95f, 0.9f) < 0.1f)
+    }
+}

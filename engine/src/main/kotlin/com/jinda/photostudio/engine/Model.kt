@@ -265,9 +265,10 @@ data class TextLayer(
 @Serializable @SerialName("sticker")
 data class StickerLayer(
     override val id: String,
-    val emoji: String,
+    val emoji: String,              // sticker key, e.g. "heart" (see Stickers.all)
     val x: Float = 0.5f, val y: Float = 0.5f,
     val size: Float = 0.15f,
+    val color: Int = 0xFFFF4081.toInt(),
     val rotation: Float = 0f,
     override val visible: Boolean = true,
     override val opacity: Float = 1f,
@@ -340,3 +341,7 @@ data class EditState(
     val removeBackground: Boolean = false,
     val backgroundColor: Int? = null,   // when background is removed: fill colour, null = transparent
 )
+
+object Stickers {
+    val all = listOf("heart", "star", "sparkle", "sun", "moon", "bolt", "circle", "ring", "arrow", "flower", "crown", "bubble")
+}

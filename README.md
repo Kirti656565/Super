@@ -1,45 +1,63 @@
-# JINDA PHOTO STUDIO
+# JINDA PHOTO STUDIO — Windows
 
-A professional photo editor for Android (Kotlin · Jetpack Compose), inspired by Lightroom + Snapseed.
-Dark studio UI, fully on-device, no accounts, no internet needed.
+A professional photo editor for **Windows** (Kotlin · Compose Multiplatform Desktop), inspired by Lightroom + Snapseed.
+Dark studio UI, fully offline, no accounts. (This project began as an Android app; the Android layer was replaced
+by this desktop app and the editing engine was kept unchanged.)
 
-## Build & run
-1. Open this folder in **Android Studio** (Ladybug or newer, JDK 17).
-2. Let Gradle sync (needs Google + Maven Central access), pick a device/emulator (Android 10+), press **Run**.
-3. Command line: `./gradlew :app:assembleDebug` → `app/build/outputs/apk/debug/app-debug.apk`.
+## Run it
+Needs **JDK 17+** (Windows 10/11).
 
-> The `engine` module (all image maths) is plain Kotlin and has unit tests: `./gradlew :engine:test`.
-> **Status:** engine + tests were compiled and run (13/13 pass). The Android/Compose UI layer was written without
-> an Android SDK available, so it has **not been compiled or run yet** - expect to fix a few compile errors on the
-> first build in Android Studio.
+```
+gradlew.bat :desktop:run
+```
 
-## What's inside
+## Build an installer (.msi / .exe)
+Installers can only be built **on Windows**:
+
+```
+gradlew.bat :desktop:packageMsi          # or :desktop:packageExe
+```
+Output: `desktop\build\compose\binaries\main\msi\JINDA Photo Studio-1.0.0.msi`.
+(The MSI target needs the free [WiX Toolset 3](https://wixtoolset.org) installed.)
+You can also let GitHub build it: push, open **Actions → Windows build**, download the artifact
+(workflow in `.github/workflows/windows.yml`).
+
+## Layout
+| module | what |
+|---|---|
+| `engine/` | pure-Kotlin image engine: develop, curves, HSL, grading, masks, retouch, subject finder — 14 unit tests |
+| `desktop/` | Windows app: Compose UI, Java2D compositing, file dialogs, project storage in `%APPDATA%\JindaPhotoStudio` |
+
+`gradlew.bat :engine:test :desktop:test` runs all tests.
+
+## Features
 **Develop** – exposure, contrast, highlights, shadows, whites, blacks, temperature, tint, vibrance, saturation,
 texture, clarity, dehaze, sharpen, noise reduction, vignette, grain · RGB + per-channel **tone curves** ·
-**HSL colour mixer** (8 bands) · **colour grading wheels** (shadows / mids / highlights / global, blending, balance) ·
-live **histogram** + **clipping warning** · one-tap **Auto** · 14 built-in looks.
+**HSL colour mixer** · **colour grading wheels** · live **histogram** + **clipping warning** · **Auto** · 14 looks.
 
 **Masks (Lightroom-style)** – brush (size / feather / flow / erase / auto-mask), linear & radial gradients,
-**luminance range**, **depth range** (estimated), **colour range**, **subject (AI)**, **sky**.
-Combine shapes with **Add / Subtract / Intersect / Invert**, duplicate, hide, amount slider, red **overlay** view.
-Each mask has its own light, colour, texture, clarity, dehaze, **blur**, sharpen, noise, **tone curve**, **colour grade** and HSL.
+**luminance range**, **depth range** (estimated), **colour range**, **subject**, **sky**. Combine with
+**Add / Subtract / Intersect / Invert**; per-mask light, colour, detail, **blur**, **tone curve**, **colour grade**, HSL; red overlay view.
 
-**Retouch** – spot heal, brush-erase objects, clone stamp, remove main subject/person (diffusion fill, not generative).
+**Retouch** – spot heal, erase object, clone stamp, remove main subject. **Cutout** – background removal to transparent PNG or solid colour.
+**Geometry** – crop + aspect presets, rotate, flip, straighten, perspective. **Creative** – text, vector stickers, doodle/highlighter,
+photo layers with blend modes (double exposure), frames, collage maker.
+**Workflow** – undo/redo, hold-to-compare, auto-saved projects, gallery of edits, copy/paste settings, batch paste & export,
+export JPG/PNG (quality, up to 6000 px, 2×/4× upscale).
 
-**Cutout** – on-device background removal (Google ML Kit), transparent PNG or solid-colour backdrop.
+**Shortcuts** – `Ctrl+Z` undo · `Ctrl+Y` / `Ctrl+Shift+Z` redo · `Ctrl+E` or `Ctrl+S` export · `Ctrl+Shift+C` / `V` copy / paste settings.
 
-**Geometry** – crop with aspect presets, rotate 90°, flip, straighten, vertical/horizontal perspective.
+## Status — read this
+- Verified by running: the engine (14 tests) and the whole render/export pipeline (5 tests: import, masks, retouch, geometry, layers,
+  frames, blend modes, background removal, batch, upscale; output inspected visually).
+- The **UI compiles but has not been launched** — the machine it was written on could not download one runtime library from Google's
+  Maven. On a normal PC it resolves automatically. Expect a few cosmetic fixes on first launch.
 
-**Creative** – text, emoji stickers, doodle/highlighter, photo layers with blend modes (double exposure),
-frames (solid, polaroid, film, rounded), collage maker.
-
-**Workflow** – unlimited undo/redo, hold-to-compare before/after, auto-saved projects, gallery of past edits,
-copy/paste settings, batch paste + batch export from the gallery, gallery picker, camera, RAW/DNG import (decoded by Android),
-export JPG/PNG/WebP with quality, up to 6000 px, 2×/4× upscale, save to gallery or share.
-
-## Honest limitations
-- RAW/DNG files are opened through Android's own decoder (a rendered image), not developed from raw sensor data.
-- "Depth" mask and "Sky" mask are heuristics, not a depth sensor / segmentation model.
-- Object removal is a diffusion fill: great for dust, wires, small objects; smudgy on large objects over busy backgrounds.
-- Upscale is a smart resample + sharpen, not generative super-resolution.
-- No pinch-zoom on the canvas yet.
+## Differences from the Android version
+- Opens JPG, PNG, BMP, GIF, TIFF. **No RAW/DNG** and no WebP export (Java has no decoder/encoder for them).
+- **No camera capture** button.
+- Subject / background removal uses a built-in method (learns the backdrop from the photo's edges) instead of Google ML Kit, so it
+  works best on plain or smooth backgrounds; it is not a trained segmentation model.
+- Stickers are colourful vector shapes (Java2D can't render colour emoji).
+- Depth/Sky masks are heuristics; object removal is a diffusion fill (good for dust, wires, small objects); upscale is resample + sharpen.
+- No canvas zoom yet.
